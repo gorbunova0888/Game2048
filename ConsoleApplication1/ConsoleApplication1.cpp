@@ -16,7 +16,9 @@ void printBoard(int board[SIZE][SIZE], int score) {
     cout << "Score: " << score << "\n";
 }
 
-void moveLeft(int board[SIZE][SIZE], int& score) {
+bool moveLeft(int board[SIZE][SIZE], int& score) {
+  bool changed = false;
+
   for (int rowIndex = 0; rowIndex < SIZE; rowIndex++) {
     int newRow[SIZE] = { 0 };
     int pos = 0;
@@ -25,6 +27,7 @@ void moveLeft(int board[SIZE][SIZE], int& score) {
         if (pos > 0 && newRow[pos - 1] == board[rowIndex][colIndex]) {
           newRow[pos - 1] *= 2;
           score += newRow[pos - 1];
+          changed = true;
         } else {
           newRow[pos] = board[rowIndex][colIndex];
           pos++;
@@ -33,11 +36,15 @@ void moveLeft(int board[SIZE][SIZE], int& score) {
     }
     for (int colIndex = 0; colIndex < SIZE; colIndex++) {
       board[rowIndex][colIndex] = newRow[colIndex];
+      changed = true;
     }
   }
+  return changed;
 }
 
-void moveRight(int board[SIZE][SIZE], int& score) {
+bool moveRight(int board[SIZE][SIZE], int& score) {
+  bool changed = false;
+
   for (int rowIndex = 0; rowIndex < SIZE; rowIndex++) {
     int newRow[SIZE] = { 0 };
     int pos = SIZE - 1;
@@ -46,6 +53,7 @@ void moveRight(int board[SIZE][SIZE], int& score) {
         if (pos < SIZE - 1 && newRow[pos + 1] == board[rowIndex][colIndex]) {
           newRow[pos + 1] *= 2;
           score += newRow[pos + 1];
+          changed = true;
         } else {
           newRow[pos] = board[rowIndex][colIndex];
           pos--;
@@ -54,11 +62,15 @@ void moveRight(int board[SIZE][SIZE], int& score) {
     }
     for (int colIndex = 0; colIndex < SIZE; colIndex++) {
       board[rowIndex][colIndex] = newRow[colIndex];
+      changed = true;
     }
   }
+  return changed;
 }
 
-void moveUp(int board[SIZE][SIZE], int& score) {
+bool moveUp(int board[SIZE][SIZE], int& score) {
+  bool changed = false;
+
   for (int colIndex = 0; colIndex < SIZE; colIndex++) {
     int newCol[SIZE] = { 0 };
     int pos = 0;
@@ -67,6 +79,7 @@ void moveUp(int board[SIZE][SIZE], int& score) {
         if (pos > 0 && newCol[pos - 1] == board[rowIndex][colIndex]) {
           newCol[pos - 1] *= 2;
           score += newCol[pos - 1];
+          changed = true;
         } else {
           newCol[pos] = board[rowIndex][colIndex];
           pos++;
@@ -75,11 +88,15 @@ void moveUp(int board[SIZE][SIZE], int& score) {
     }
     for (int rowIndex = 0; rowIndex < SIZE; rowIndex++) {
       board[rowIndex][colIndex] = newCol[rowIndex];
+      changed = true;
     }
   }
+  return changed;
 }
 
-void moveDown(int board[SIZE][SIZE], int& score) {
+bool moveDown(int board[SIZE][SIZE], int& score) {
+  bool changed = false;
+
   for (int colIndex = 0; colIndex < SIZE; colIndex++) {
     int newCol[SIZE] = { 0 };
     int pos = SIZE - 1;
@@ -88,6 +105,7 @@ void moveDown(int board[SIZE][SIZE], int& score) {
         if (pos < SIZE - 1 && newCol[pos + 1] == board[rowIndex][colIndex]) {
           newCol[pos + 1] *= 2;
           score += newCol[pos + 1];
+          changed = true;
         } else {
           newCol[pos] = board[rowIndex][colIndex];
           pos--;
@@ -96,6 +114,19 @@ void moveDown(int board[SIZE][SIZE], int& score) {
     }
     for (int rowIndex = 0; rowIndex < SIZE; rowIndex++) {
       board[rowIndex][colIndex] = newCol[rowIndex];
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+void addRandomTile(int board[SIZE][SIZE]) {
+  while (true) {
+    int rowIndex = rand() % SIZE;
+    int colIndex = rand() % SIZE;
+    if (board[rowIndex][colIndex] == 0) {
+      board[rowIndex][colIndex] = 2;
+      break;
     }
   }
 }
@@ -107,16 +138,21 @@ int main() {
   int score = 0;
 
   while (true) {
-    printBoard(board, score);
+      printBoard(board, score);
 
-    if (_kbhit()) {
-      char key = _getch();
-      if (key == 'a') moveLeft(board, score);
-      if (key == 'd') moveRight(board, score);
-      if (key == 'w') moveUp(board, score);
-      if (key == 's') moveDown(board, score);
-    }
+      if (_kbhit()) {
+        char key = _getch();
+        bool changed = false;
 
+        if (key == 'a') changed = moveLeft(board, score);
+        if (key == 'd') changed = moveRight(board, score);
+        if (key == 'w') changed = moveUp(board, score);
+        if (key == 's') changed = moveDown(board, score);
+
+        if (changed) {
+          addRandomTile(board);
+        }
+      }
   }
   return 0;
 }
